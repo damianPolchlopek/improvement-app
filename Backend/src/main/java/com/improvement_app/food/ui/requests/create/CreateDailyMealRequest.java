@@ -7,7 +7,7 @@ import com.improvement_app.food.ui.requests.calculate.CalculateMealRequest;
 
 import java.util.List;
 
-// Bez pól makro: makro posiłku zawsze przelicza backend (składniki × porcja)
+// Bez pól makro: backend przelicza makro jednej porcji (składniki × produkty)
 public record CreateDailyMealRequest(
         Long mealRecipeId,
         String name,

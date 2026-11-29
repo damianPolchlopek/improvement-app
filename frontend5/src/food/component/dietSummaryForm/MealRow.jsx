@@ -26,8 +26,8 @@ export default function MealRow({ meal, baseMacros, index }) {
   const selectedMeal = selectedMeals.find((m) => m.mealRecipeId === meal.mealRecipeId);
   const currentAmount = selectedMeal?.amount || 1;
 
-  // Wybrany posiłek: makro przeliczone live (porcja + zmienione składniki), sumuje się
-  // do podsumowania dnia. Do czasu odpowiedzi — jedna porcja.
+  // Makro jednej porcji (liczba porcji jest w kolumnie obok). Wybrany posiłek: przeliczone
+  // live ze zmienionych składników; do czasu odpowiedzi — porcja z przepisu.
   const macros = (isItemSelected && mealMacros[meal.mealRecipeId]) || baseMacros;
 
   const handleMealToggle = () => {

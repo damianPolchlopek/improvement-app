@@ -3,8 +3,8 @@ package com.improvement_app.food.domain.calculate;
 import java.util.List;
 
 /**
- * Makro całego dnia oraz każdego posiłku osobno (w kolejności z żądania).
- * Suma posiłków zawsze równa się sumie dnia.
+ * Makro całego dnia oraz makro jednej porcji każdego posiłku (w kolejności z żądania).
+ * Suma dnia = Σ (makro porcji × liczba porcji).
  */
 public record DayCalculateResult(
         double kcal,
@@ -13,13 +13,13 @@ public record DayCalculateResult(
         double fat,
         List<CalculateResult> meals
 ) {
-    public static DayCalculateResult of(List<CalculateResult> meals) {
+    public static DayCalculateResult of(CalculateResult total, List<CalculateResult> mealsPerPortion) {
         return new DayCalculateResult(
-                meals.stream().mapToDouble(CalculateResult::kcal).sum(),
-                meals.stream().mapToDouble(CalculateResult::protein).sum(),
-                meals.stream().mapToDouble(CalculateResult::carbohydrates).sum(),
-                meals.stream().mapToDouble(CalculateResult::fat).sum(),
-                List.copyOf(meals)
+                total.kcal(),
+                total.protein(),
+                total.carbohydrates(),
+                total.fat(),
+                List.copyOf(mealsPerPortion)
         );
     }
 

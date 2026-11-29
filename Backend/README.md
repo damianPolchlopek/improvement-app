@@ -100,7 +100,7 @@ Globalna obsługa wyjątków i walidacji: `GlobalExceptionHandler` (centralny ha
 ### `food/`
 Najbardziej rozbudowany moduł (architektura heksagonalna): zarządzanie produktami, posiłkami, przepisami, dziennymi podsumowaniami diety i wyliczaniem makroskładników. Zawiera parsery plików z Google Drive.
 
-Makro zjedzonego posiłku (`POST /api/v1/food/macro/calculate` oraz zapis/edycja dnia) liczone jest ze składników × produkty × porcja; posiłek bez składników (np. słodycze) bierze makro z przepisu × porcja. Makro zapisane w przepisie służy tylko do prezentacji przepisów. Odpowiedź `calculate` zawiera sumę dnia oraz `meals` – makro każdego posiłku w kolejności z żądania; te same wartości trafiają do zapisanego posiłku dnia, więc suma posiłków równa się sumie dnia.
+Makro zjedzonego posiłku (`POST /api/v1/food/macro/calculate` oraz zapis/edycja dnia) liczone jest na jedną porcję ze składników × produkty; posiłek bez składników (np. słodycze) bierze makro porcji z przepisu. Suma dnia = Σ makro porcji × `portionMultiplier`. Makro zapisane w przepisie służy tylko do prezentacji przepisów. Odpowiedź `calculate` zawiera sumę dnia oraz `meals` – makro jednej porcji każdego posiłku w kolejności z żądania; te same wartości (na porcję) trafiają do zapisanego posiłku dnia i są pokazywane obok liczby porcji.
 
 ### `googledrive/`
 Integracja z Google Drive (dostęp do API przez konto serwisowe) – import/eksport plików.

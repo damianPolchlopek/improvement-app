@@ -21,9 +21,10 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * Liczy makro zjedzonych posiłków. Źródłem prawdy są składniki × produkty × porcja;
- * makro zapisane w przepisie służy tylko do prezentacji przepisów. Wyjątek: posiłek
- * bez składników (np. słodycze) ma makro wyłącznie w przepisie, więc bierzemy je stamtąd × porcja.
+ * Liczy makro zjedzonych posiłków. Źródłem prawdy są składniki × produkty (jedna porcja),
+ * a dzień sumuje porcja × makro porcji. Makro zapisane w przepisie służy tylko do prezentacji
+ * przepisów. Wyjątek: posiłek bez składników (np. słodycze) ma makro wyłącznie w przepisie,
+ * więc makro porcji bierzemy stamtąd.
  */
 @Service
 @RequiredArgsConstructor
@@ -37,39 +38,43 @@ public class CalculationMacroelementsService implements CalculationManagementUse
         return recalculateDayMacro(calculateDayRequest.dailyMeals());
     }
 
+    // Makro posiłku razem z porcją (cały zjedzony posiłek)
     @Override
     public CalculateResult recalculateMealMacro(RecalculateMealMacroRequest recalculateRequest) {
-        return recalculateDayMacro(List.of(recalculateRequest.dailyMeal())).meals().getFirst();
+        return recalculateDayMacro(List.of(recalculateRequest.dailyMeal())).total();
     }
 
+    /**
+     * Posiłki dostają makro jednej porcji (tak je pokazujemy obok liczby porcji),
+     * a suma dnia to Σ makro porcji × porcja.
+     */
     public DayCalculateResult recalculateDayMacro(List<CalculateMealRequest> dailyMeals) {
         // Produkty i przepisy pobierane raz dla całego dnia, nie per posiłek
         Map<Long, Product> products = loadProducts(dailyMeals);
         Map<Long, MealRecipe> recipes = loadRecipesOfMealsWithoutIngredients(dailyMeals);
 
-        List<CalculateResult> mealResults = dailyMeals.stream()
-                .map(meal -> calculateMeal(meal, products, recipes))
+        List<CalculateResult> mealsPerPortion = dailyMeals.stream()
+                .map(meal -> calculateSinglePortion(meal, products, recipes))
                 .toList();
 
-        return DayCalculateResult.of(mealResults);
+        CalculateResult total = CalculateResult.ZERO;
+        for (int i = 0; i < dailyMeals.size(); i++) {
+            total = total.plus(mealsPerPortion.get(i).times(dailyMeals.get(i).portionMultiplier()));
+        }
+
+        return DayCalculateResult.of(total, mealsPerPortion);
     }
 
-    private CalculateResult calculateMeal(CalculateMealRequest meal,
-                                          Map<Long, Product> products,
-                                          Map<Long, MealRecipe> recipes) {
-        double portion = meal.portionMultiplier();
-
+    private CalculateResult calculateSinglePortion(CalculateMealRequest meal,
+                                                   Map<Long, Product> products,
+                                                   Map<Long, MealRecipe> recipes) {
         if (meal.ingredients().isEmpty()) {
             MealRecipe recipe = meal.mealRecipeId() == null ? null : recipes.get(meal.mealRecipeId());
             if (recipe == null) {
                 throw new IllegalArgumentException(
                         "Meal without ingredients needs an existing recipe, mealRecipeId: " + meal.mealRecipeId());
             }
-            return new CalculateResult(
-                    portion * recipe.kcal(),
-                    portion * recipe.protein(),
-                    portion * recipe.carbohydrates(),
-                    portion * recipe.fat());
+            return new CalculateResult(recipe.kcal(), recipe.protein(), recipe.carbohydrates(), recipe.fat());
         }
 
         double kcal = 0;
@@ -83,7 +88,7 @@ public class CalculationMacroelementsService implements CalculationManagementUse
                 throw new IllegalArgumentException("Product not found with id: " + ingredient.productId());
             }
 
-            double factor = portion * ingredient.amount() / product.amount();
+            double factor = ingredient.amount() / product.amount();
             kcal += factor * product.kcal();
             protein += factor * product.protein();
             carbohydrates += factor * product.carbohydrates();

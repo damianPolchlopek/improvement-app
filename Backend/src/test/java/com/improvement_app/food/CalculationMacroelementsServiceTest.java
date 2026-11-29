@@ -36,40 +36,43 @@ class CalculationMacroelementsServiceTest {
     private final MealRecipe chocolate = recipe(20L, 250);
 
     @Test
-    void mealWithIngredientsIsCalculatedFromProductsTimesPortion() {
+    void mealWithIngredientsHasSinglePortionMacroAndDayCountsPortions() {
         when(productPort.getProducts(anyList())).thenReturn(List.of(oats));
 
         DayCalculateResult result = service.recalculateDayMacro(List.of(
                 new CalculateMealRequest(10L, 2, List.of(ingredient(1L, 50)))));
 
-        // 2 porcje × 50 g = 100 g → 200 kcal (makro z przepisu 999 ignorowane)
+        // Porcja: 50 g → 100 kcal (makro z przepisu 999 ignorowane); dzień: 2 porcje → 200 kcal
+        assertThat(result.meals().getFirst().kcal()).isCloseTo(100, within(1e-9));
+        assertThat(result.meals().getFirst().protein()).isCloseTo(5, within(1e-9));
         assertThat(result.kcal()).isCloseTo(200, within(1e-9));
-        assertThat(result.meals().getFirst().protein()).isCloseTo(10, within(1e-9));
     }
 
     @Test
-    void mealWithoutIngredientsTakesRecipeMacroTimesPortion() {
+    void mealWithoutIngredientsTakesRecipeMacroPerPortion() {
         when(mealPort.findAllByIds(List.of(20L))).thenReturn(List.of(chocolate));
 
         DayCalculateResult result = service.recalculateDayMacro(List.of(
                 new CalculateMealRequest(20L, 3, List.of())));
 
+        assertThat(result.meals().getFirst().kcal()).isCloseTo(250, within(1e-9));
         assertThat(result.kcal()).isCloseTo(750, within(1e-9));
     }
 
     @Test
-    void dayTotalEqualsSumOfMeals() {
+    void dayTotalIsSumOfPortionMacroTimesPortions() {
         when(productPort.getProducts(anyList())).thenReturn(List.of(oats));
         when(mealPort.findAllByIds(List.of(20L))).thenReturn(List.of(chocolate));
 
         DayCalculateResult result = service.recalculateDayMacro(List.of(
                 new CalculateMealRequest(10L, 1, List.of(ingredient(1L, 100))),
-                new CalculateMealRequest(20L, 1, null)));
+                new CalculateMealRequest(20L, 2, null)));
 
         assertThat(result.meals()).hasSize(2);
         assertThat(result.meals().get(0).kcal()).isCloseTo(200, within(1e-9));
         assertThat(result.meals().get(1).kcal()).isCloseTo(250, within(1e-9));
-        assertThat(result.kcal()).isCloseTo(450, within(1e-9));
+        // 200 × 1 + 250 × 2
+        assertThat(result.kcal()).isCloseTo(700, within(1e-9));
     }
 
     @Test
