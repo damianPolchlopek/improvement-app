@@ -3,11 +3,10 @@ package com.improvement_app.food.application;
 import com.improvement_app.food.application.exceptions.DietSummaryNotFoundException;
 import com.improvement_app.food.application.ports.in.DietSummaryManagementUseCase;
 import com.improvement_app.food.application.ports.out.DietSummaryPersistencePort;
-import com.improvement_app.food.domain.calculate.CalculateResult;
+import com.improvement_app.food.domain.calculate.DayCalculateResult;
 import com.improvement_app.food.domain.summary.DailyMeal;
 import com.improvement_app.food.domain.summary.DietSummary;
 import com.improvement_app.food.ui.requests.create.CreateDietSummaryRequest;
-import com.improvement_app.food.ui.requests.update.UpdateDailyMealRequest;
 import com.improvement_app.food.ui.requests.update.UpdateDietSummaryRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -25,7 +24,7 @@ public class DietSummaryService implements DietSummaryManagementUseCase {
 
     @Override
     public DietSummary saveDietDaySummary(Long userId, CreateDietSummaryRequest createDietSummaryRequest) {
-        CalculateResult calculateResult = calculationMacroelementsService.calculateDayMacro(
+        DayCalculateResult calculateResult = calculationMacroelementsService.calculateDayMacro(
                 createDietSummaryRequest.toCalculateDayRequest());
 
         DietSummary dietSummary = createDietSummaryRequest.toDietSummary(calculateResult);
@@ -51,18 +50,16 @@ public class DietSummaryService implements DietSummaryManagementUseCase {
 
     @Override
     public DietSummary updateDietSummary(Long userId, UpdateDietSummaryRequest updateDietSummaryRequest) {
-        CalculateResult calculateResult = calculationMacroelementsService.calculateDayMacro(
+        DayCalculateResult calculateResult = calculationMacroelementsService.calculateDayMacro(
                 updateDietSummaryRequest.toCalculateDayRequest());
 
         long dietSummaryId = updateDietSummaryRequest.dietSummaryId();
         DietSummary oldDietSummary = dietSummaryPersistencePort.findById(userId, dietSummaryId)
                 .orElseThrow(() -> new DietSummaryNotFoundException(dietSummaryId));
 
-        List<DailyMeal> updatedMeals = updateDietSummaryRequest.meals().stream()
-                .map(UpdateDailyMealRequest::toDailyMeal)
-                .toList();
+        List<DailyMeal> updatedMeals = updateDietSummaryRequest.toDailyMeals(calculateResult);
 
-        DietSummary updated = oldDietSummary.update(calculateResult, updatedMeals);
+        DietSummary updated = oldDietSummary.update(calculateResult.total(), updatedMeals);
 
         return dietSummaryPersistencePort.save(userId, updated);
     }

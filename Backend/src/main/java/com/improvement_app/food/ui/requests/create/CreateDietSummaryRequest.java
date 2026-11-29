@@ -1,6 +1,6 @@
 package com.improvement_app.food.ui.requests.create;
 
-import com.improvement_app.food.domain.calculate.CalculateResult;
+import com.improvement_app.food.domain.calculate.DayCalculateResult;
 import com.improvement_app.food.domain.summary.DailyMeal;
 import com.improvement_app.food.domain.summary.DietSummary;
 import com.improvement_app.food.ui.requests.calculate.CalculateDietRequest;
@@ -10,15 +10,17 @@ import jakarta.validation.constraints.NotNull;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.stream.IntStream;
 
 public record CreateDietSummaryRequest(
         @NotNull(message = "Lista posiłków nie może być null")
         @NotEmpty(message = "Lista posiłków nie może być pusta")
         List<CreateDailyMealRequest> meals
 ) {
-        public DietSummary toDietSummary(CalculateResult calculateResult) {
-                List<DailyMeal> dailyMeals = meals.stream()
-                        .map(CreateDailyMealRequest::toDailyMeal)
+        // Wynik przeliczenia ma posiłki w tej samej kolejności co `meals`
+        public DietSummary toDietSummary(DayCalculateResult calculateResult) {
+                List<DailyMeal> dailyMeals = IntStream.range(0, meals.size())
+                        .mapToObj(i -> meals.get(i).toDailyMeal(calculateResult.meals().get(i)))
                         .toList();
 
                 return new DietSummary(

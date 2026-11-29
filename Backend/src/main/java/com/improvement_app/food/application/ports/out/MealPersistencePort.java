@@ -15,4 +15,6 @@ public interface MealPersistencePort {
     List<MealRecipe> saveAll(List<MealRecipe> meals);
 
     List<MealRecipe> findAll();
+
+    List<MealRecipe> findAllByIds(List<Long> ids);
 }

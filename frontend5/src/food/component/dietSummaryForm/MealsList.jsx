@@ -15,6 +15,7 @@ import {
 import MealRow from './MealRow';
 import { HAIRLINE } from '../../../tokens';
 import { DESKTOP_ONLY_CELL } from './mealTableCells';
+import { mapMealMacrosByRecipeId, toDailyMealPayload } from '../../../context/dailyMealPayload';
 
 // Ciaśniejsze komórki na telefonie (domyślnie 16px z każdej strony).
 const mealTableSx = { '& .MuiTableCell-root': { px: { xs: 0.75, sm: 2 } } };
@@ -52,6 +53,20 @@ export default function MealsList({ isOpen, mealCategory, mealPopularity, search
     placeholderData: keepPreviousData,
     staleTime: 1000 * 60 * 5, // 5 minutes
     gcTime: 1000 * 60 * 10, // cache data for 10 minutes
+  });
+
+  // Makro jednej porcji przeliczone ze składników (jak przy zapisie dnia),
+  // a nie makro zapisane w przepisie — to służy tylko widokowi przepisów.
+  const { data: baseMacros = {} } = useQuery({
+    queryKey: ['meal-list-macros', mealList.map((meal) => meal.mealRecipeId)],
+    queryFn: async () => {
+      const dailyMeals = mealList.map((meal) => toDailyMealPayload({ ...meal, amount: 1 }));
+      const result = await REST.calculateDiet({ dailyMeals });
+      return mapMealMacrosByRecipeId(dailyMeals, result?.meals);
+    },
+    enabled: isOpen && mealList.length > 0,
+    staleTime: 1000 * 60 * 5,
+    gcTime: 1000 * 60 * 10,
   });
 
   if (isLoading) {
@@ -121,6 +136,7 @@ export default function MealsList({ isOpen, mealCategory, mealPopularity, search
                     <MealRow
                       key={meal.id || index}
                       meal={{ ...meal, mealCategory }}
+                      baseMacros={baseMacros[meal.mealRecipeId]}
                       index={index}
                     />
                   ))

@@ -269,10 +269,6 @@ export default class REST {
     return post(serverUrl + apiV1 + food + 'diet/day-summary', selectedMealsId);
   }
 
-  static recalculateMealMacro(selectedMeal) {
-    return post(serverUrl + apiV1 + food + 'macro/meal/recalculate', selectedMeal);
-  }
-
   static getDietSummaries(page, size) {
     return get(serverUrl + apiV1 + food + 'diet/day-summary?page=' + page + '&size=' + size);
   }

@@ -22,7 +22,6 @@ vi.mock('../utils/REST', async () => {
       deleteDietSummaries: vi.fn(),
       getMealList: vi.fn(),
       calculateDiet: vi.fn(),
-      recalculateMeal: vi.fn(),
       createDietSummary: vi.fn(),
     },
   };

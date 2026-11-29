@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { queryClient } from '../../utils/REST';
 import REST from '../../utils/REST';
 import { MealSelectionProvider, useMealSelection } from '../../context/MealSelectionContext';
+import { toDailyMealPayload } from '../../context/dailyMealPayload';
 import { useSnackbar } from '../../component/snackbar/SnackbarProvider';
 import DietDaySummaryForm from '../component/dietSummaryForm/DietDaySummaryForm';
 import { Button, CircularProgress } from '@mui/material';
@@ -27,19 +28,7 @@ function AddDietDayContent() {
 
   const createDietSummaryMutation = useMutation({
     mutationFn: () => {
-      const dietDayToSave = {
-        meals: selectedMeals.map((meal) => ({
-          ...meal,
-          mealRecipeId: meal.id,
-          portionMultiplier: meal.amount || 1,
-
-          ingredients: (meal.ingredients || []).map((mealIngredient) => ({
-            ...mealIngredient,
-            mealRecipeIngredientId: mealIngredient.id,
-          })),
-        })),
-      };
-      return REST.createDietSummary(dietDayToSave);
+      return REST.createDietSummary({ meals: selectedMeals.map(toDailyMealPayload) });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['diet-summaries'] });

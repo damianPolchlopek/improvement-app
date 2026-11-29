@@ -1,32 +1,34 @@
 package com.improvement_app.food.ui.requests.update;
 
+import com.improvement_app.food.domain.calculate.CalculateResult;
 import com.improvement_app.food.domain.summary.DailyMeal;
 import com.improvement_app.food.ui.requests.calculate.CalculateMealIngredientRequest;
 import com.improvement_app.food.ui.requests.calculate.CalculateMealRequest;
-import com.improvement_app.food.ui.requests.create.CreateDailyMealIngredientRequest;
 
 import java.util.List;
 
+// Bez pól makro: makro posiłku zawsze przelicza backend (składniki × porcja).
+// `id` = id istniejącego posiłku dnia; null dla posiłku dodanego w trakcie edycji.
 public record UpdateDailyMealRequest(
         Long id,
         Long mealRecipeId,
         String name,
-        double kcal,
-        double protein,
-        double carbohydrates,
-        double fat,
         double portionMultiplier,
         List<UpdateDailyMealIngredientRequest> ingredients
 ) {
-    public DailyMeal toDailyMeal() {
+    public UpdateDailyMealRequest {
+        ingredients = ingredients == null ? List.of() : ingredients;
+    }
+
+    public DailyMeal toDailyMeal(CalculateResult macro) {
         return new DailyMeal(
                 this.id,
                 this.mealRecipeId,
                 this.name,
-                this.kcal,
-                this.protein,
-                this.carbohydrates,
-                this.fat,
+                macro.kcal(),
+                macro.protein(),
+                macro.carbohydrates(),
+                macro.fat(),
                 this.portionMultiplier,
                 this.ingredients.stream()
                         .map(UpdateDailyMealIngredientRequest::toDailyMealIngredient)
@@ -40,10 +42,7 @@ public record UpdateDailyMealRequest(
                 .toList();
 
         return new CalculateMealRequest(
-                kcal,
-                protein,
-                carbohydrates,
-                fat,
+                mealRecipeId,
                 portionMultiplier,
                 collect
         );

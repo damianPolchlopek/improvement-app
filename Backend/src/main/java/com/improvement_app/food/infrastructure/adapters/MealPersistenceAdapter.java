@@ -57,6 +57,11 @@ public class MealPersistenceAdapter implements MealPersistencePort {
         return mealMapper.toDomain(entities);
     }
 
+    @Override
+    public List<MealRecipe> findAllByIds(List<Long> ids) {
+        return mealMapper.toDomain(mealRecipeRepository.findAllById(ids));
+    }
+
     private Specification<MealRecipeEntity> buildSpecification(MealSearchCriteria criteria) {
         // Filtr "ALL" nie dodaje warunku; Spring Data 4 nie przyjmuje null w allOf, więc je odsiewamy
         List<Specification<MealRecipeEntity>> specifications = Stream.of(

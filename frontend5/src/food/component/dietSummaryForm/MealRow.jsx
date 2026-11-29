@@ -8,74 +8,48 @@ import { MACRO_COLORS } from '../../foodView/macroColors';
 import { useMealSelection } from '../../../context/MealSelectionContext';
 import MealIngredientsTable from './MealIngredientsTable';
 import { DESKTOP_ONLY_CELL } from './mealTableCells';
-import { useMealRecalculation } from '../../../context/useMealRecalculation';
 
-export default function MealRow({ meal: single, index }) {
-  const [meal, setMeal] = useState(single);
+// `baseMacros` = jedna porcja przeliczona ze składników (nie makro z przepisu).
+export default function MealRow({ meal, baseMacros, index }) {
   const [isIngredientsOpen, setIsIngredientsOpen] = useState(false);
   const {
     selectedMeals,
+    mealMacros,
     toggleMealSelection,
     updateMealAmount,
     updateMealIngredient,
     isMealSelected,
   } = useMealSelection();
-  const { recalculateMeal } = useMealRecalculation();
 
+  // Dopasowanie po mealRecipeId: w edycji wybrany posiłek ma id posiłku dnia, nie przepisu
   const isItemSelected = isMealSelected(meal.mealRecipeId);
-  const selectedMeal = selectedMeals.find((m) => m.id === meal.id);
+  const selectedMeal = selectedMeals.find((m) => m.mealRecipeId === meal.mealRecipeId);
   const currentAmount = selectedMeal?.amount || 1;
 
+  // Wybrany posiłek: makro przeliczone live (porcja + zmienione składniki), sumuje się
+  // do podsumowania dnia. Do czasu odpowiedzi — jedna porcja.
+  const macros = (isItemSelected && mealMacros[meal.mealRecipeId]) || baseMacros;
+
   const handleMealToggle = () => {
-    const existingMeal = selectedMeals.find((m) => m.id === meal.id);
-    const currentAmount = existingMeal?.amount || 1;
     toggleMealSelection(meal, currentAmount);
   };
 
   const handleMealAmountChange = (e) => {
     const newAmount = parseFloat(e.target.value) || 1;
-    const isSelected = isMealSelected(meal.mealRecipeId);
 
-    if (isSelected) {
-      updateMealAmount(meal.id, newAmount);
+    if (isItemSelected) {
+      updateMealAmount(meal.mealRecipeId, newAmount);
     } else if (newAmount > 1) {
       toggleMealSelection(meal, newAmount);
     }
   };
 
+  // Zmiana składnika zaznacza posiłek; makro przelicza się w podsumowaniu dnia
   const handleMealIngredientChange = (meal, ingredientProductId, newAmount) => {
-    // Pobierz aktualny amount dla całego posiłku
-    const amount = selectedMeal?.amount || 1;
-
-    // Zaktualizuj amount tylko dla wybranego składnika
-    const updatedIngredients = meal.ingredients.map((ingredient) =>
-      ingredient.productId === ingredientProductId
-        ? { ...ingredient, amount: newAmount }
-        : ingredient
-    );
-
-    // Stwórz nowy obiekt meal z poprawionym amount i zaktualizowanymi składnikami
-    const mealWithAmount = { ...meal, portionMultiplier: amount, ingredients: updatedIngredients };
-
-    recalculateMeal.mutate(mealWithAmount, {
-      onSuccess: (response) => {
-        setMeal((prev) => ({
-          ...prev,
-          kcal: response.kcal,
-          protein: response.protein,
-          carbohydrates: response.carbohydrates,
-          fat: response.fat,
-        }));
-      },
-    });
-
-    const isSelected = isMealSelected(meal.mealRecipeId);
-    if (isSelected) {
-      updateMealIngredient(meal.mealRecipeId, ingredientProductId, newAmount);
-    } else {
-      toggleMealSelection(mealWithAmount, 1);
-      updateMealIngredient(meal.mealRecipeId, ingredientProductId, newAmount);
+    if (!isItemSelected) {
+      toggleMealSelection(meal, 1);
     }
+    updateMealIngredient(meal.mealRecipeId, ingredientProductId, newAmount);
   };
 
   const toggleIngredientsOpen = (e) => {
@@ -117,12 +91,7 @@ export default function MealRow({ meal: single, index }) {
           {meal.name}
         </TableCell>
 
-        {[
-          ['kcal', meal.kcal],
-          ['protein', meal.protein],
-          ['carbohydrates', meal.carbohydrates],
-          ['fat', meal.fat],
-        ].map(([macro, value]) => (
+        {['kcal', 'protein', 'carbohydrates', 'fat'].map((macro) => (
           <TableCell
             key={macro}
             align="right"
@@ -133,7 +102,7 @@ export default function MealRow({ meal: single, index }) {
               ...(macro !== 'kcal' && DESKTOP_ONLY_CELL),
             }}
           >
-            {formatInput(value)}
+            {macros ? formatInput(macros[macro]) : '–'}
           </TableCell>
         ))}
 

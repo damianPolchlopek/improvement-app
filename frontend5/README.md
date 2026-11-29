@@ -98,7 +98,9 @@ Adres backendu, z którym łączy się frontend, konfigurowany jest zmienną `VI
     `error/ErrorAlert` pokazuje szczegóły błędu w formacie backendu (`code` + `message`), a każdy
     inny błąd (brak sieci, timeout, wygasła sesja) jako krótki komunikat – nigdy nie milczy
   - `context/` – Konteksty React; `MealSelectionContext` (wybór posiłków + podsumowanie makro) nie jest
-    globalny – każdy widok dodawania/edycji dnia diety ma własny provider
+    globalny – każdy widok dodawania/edycji dnia diety ma własny provider. Makro dnia i każdego
+    posiłku liczy backend live (`useDietCalculation`, payload z `dailyMealPayload.js`); makro
+    zapisane w przepisie jest tylko do widoku przepisów
   - `layout/` – Elementy układu strony (nawigacja, szkielet widoku); `Layout` i `PublicLayout` mają granicę
     `Suspense` wokół `<Outlet/>`, więc leniwie ładowana strona pokazuje `PageLoader` pod nagłówkiem; `ErrorPage` obsługuje błędy i nieznane adresy zarówno w `/app`, jak i na trasach publicznych
   - `language/` – Konfiguracja tłumaczeń (`i18n.js`) i przełącznik języka

@@ -3,6 +3,7 @@ package com.improvement_app.food.ui;
 import com.improvement_app.common.web.ApiVersions;
 import com.improvement_app.food.application.ports.in.CalculationManagementUseCase;
 import com.improvement_app.food.domain.calculate.CalculateResult;
+import com.improvement_app.food.domain.calculate.DayCalculateResult;
 import com.improvement_app.food.ui.requests.calculate.CalculateDietRequest;
 import com.improvement_app.food.ui.requests.calculate.RecalculateMealMacroRequest;
 import com.improvement_app.food.ui.response.CalculationResponse;
@@ -34,7 +35,7 @@ public class CalculateMacroController {
 
     @Operation(
             summary = "Obliczanie podsumowania diety",
-            description = "Oblicza podsumowanie diety na podstawie spożytych posiłków bez zapisywania wyniku"
+            description = "Oblicza makro dnia oraz każdego posiłku (w kolejności z żądania) bez zapisywania wyniku"
     )
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Podsumowanie diety zostało pomyślnie obliczone"),
@@ -42,7 +43,7 @@ public class CalculateMacroController {
             @ApiResponse(responseCode = "401", description = "Brak autoryzacji")
     })
     @PostMapping("/calculate")
-    public ResponseEntity<CalculateResult> calculateDietSummary(
+    public ResponseEntity<DayCalculateResult> calculateDietSummary(
             @io.swagger.v3.oas.annotations.parameters.RequestBody(
                     description = "Lista spożytych posiłków do obliczenia",
                     required = true
@@ -53,7 +54,7 @@ public class CalculateMacroController {
         log.debug("User {} calculating diet summary for {} meals",
                 userId, calculateDietRequest.dailyMeals().size());
 
-        CalculateResult dietSummaryEntity = calculationManagementUseCase.calculateDayMacro(calculateDietRequest);
+        DayCalculateResult dietSummaryEntity = calculationManagementUseCase.calculateDayMacro(calculateDietRequest);
 
         log.debug("User {} diet summary calculated - total calories: {}",
                 userId, dietSummaryEntity.kcal());

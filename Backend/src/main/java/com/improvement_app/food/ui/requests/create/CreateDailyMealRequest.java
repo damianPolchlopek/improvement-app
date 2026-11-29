@@ -1,30 +1,32 @@
 package com.improvement_app.food.ui.requests.create;
 
+import com.improvement_app.food.domain.calculate.CalculateResult;
 import com.improvement_app.food.domain.summary.DailyMeal;
 import com.improvement_app.food.ui.requests.calculate.CalculateMealIngredientRequest;
 import com.improvement_app.food.ui.requests.calculate.CalculateMealRequest;
 
 import java.util.List;
 
+// Bez pól makro: makro posiłku zawsze przelicza backend (składniki × porcja)
 public record CreateDailyMealRequest(
         Long mealRecipeId,
         String name,
-        double kcal,
-        double protein,
-        double carbohydrates,
-        double fat,
         double portionMultiplier,
         List<CreateDailyMealIngredientRequest> ingredients
 ) {
-    public DailyMeal toDailyMeal() {
+    public CreateDailyMealRequest {
+        ingredients = ingredients == null ? List.of() : ingredients;
+    }
+
+    public DailyMeal toDailyMeal(CalculateResult macro) {
         return new DailyMeal(
                 null,
                 this.mealRecipeId,
                 this.name,
-                this.kcal,
-                this.protein,
-                this.carbohydrates,
-                this.fat,
+                macro.kcal(),
+                macro.protein(),
+                macro.carbohydrates(),
+                macro.fat(),
                 this.portionMultiplier,
                 this.ingredients.stream()
                         .map(CreateDailyMealIngredientRequest::toDailyMealIngredient)
@@ -38,10 +40,7 @@ public record CreateDailyMealRequest(
                 .toList();
 
         return new CalculateMealRequest(
-                kcal,
-                protein,
-                carbohydrates,
-                fat,
+                mealRecipeId,
                 portionMultiplier,
                 collect
         );

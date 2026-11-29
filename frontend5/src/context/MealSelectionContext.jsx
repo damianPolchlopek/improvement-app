@@ -5,12 +5,16 @@ import { useDietCalculation } from './useDietCalculation';
 const MealSelectionContext = createContext();
 
 const EMPTY_SUMMARY = { kcal: 0, protein: 0, carbohydrates: 0, fat: 0 };
+const NO_MEAL_MACROS = {};
 
+// initialSelected = zapisane posiłki edytowanego dnia: porcja jest w `portionMultiplier`,
+// a `id` to id posiłku dnia (potrzebne przy zapisie edycji).
 export function MealSelectionProvider({ children, initialSelected = [] }) {
   const [selectedMeals, setSelectedMeals] = useState(
     initialSelected.map((meal) => ({
       ...meal,
-      amount: meal.amount || 1, // Ensure amount is always present
+      dailyMealId: meal.id,
+      amount: meal.portionMultiplier || meal.amount || 1,
     }))
   );
 
@@ -19,7 +23,10 @@ export function MealSelectionProvider({ children, initialSelected = [] }) {
   const { data: dietSummary } = useDietCalculation(selectedMeals);
 
   // Gdy brak posiłków, pokazujemy zera od razu (bez czekania na debounce)
-  const summary = selectedMeals.length > 0 ? (dietSummary ?? EMPTY_SUMMARY) : EMPTY_SUMMARY;
+  const hasMeals = selectedMeals.length > 0;
+  const summary = hasMeals ? (dietSummary ?? EMPTY_SUMMARY) : EMPTY_SUMMARY;
+  // Makro wybranych posiłków (porcja + zmienione składniki) wg mealRecipeId
+  const mealMacros = (hasMeals && dietSummary?.mealsByRecipeId) || NO_MEAL_MACROS;
 
   // Check if a meal is selected by ID
   const isMealSelected = useCallback(
@@ -75,8 +82,6 @@ export function MealSelectionProvider({ children, initialSelected = [] }) {
           : meal
       )
     );
-
-    // call do backendu o rekalkulacje posilku
   }, []);
 
   // Reset all selections
@@ -89,6 +94,7 @@ export function MealSelectionProvider({ children, initialSelected = [] }) {
     selectedMeals,
     setSelectedMeals,
     dietSummary: summary,
+    mealMacros,
     isMealSelected,
     toggleMealSelection,
     updateMealAmount,

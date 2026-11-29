@@ -11,6 +11,7 @@ import { useNavigate, useLoaderData } from 'react-router-dom';
 import { queryClient } from '../../utils/REST';
 import { useSnackbar } from '../../component/snackbar/SnackbarProvider';
 import { MealSelectionProvider, useMealSelection } from '../../context/MealSelectionContext';
+import { toDailyMealPayload } from '../../context/dailyMealPayload';
 
 // Stan wyboru startuje z posiłków edytowanego dnia i żyje tylko w tym widoku.
 // key = id dnia: przejście do edycji innego dnia (ta sama trasa) zaczyna od nowa.
@@ -32,21 +33,10 @@ function EditDietDayContent({ mealsDietDay }) {
   // Mutation: edit diet summary
   const updateDietSummaryMutation = useMutation({
     mutationFn: () => {
-      const objectToUpdate = {
+      return REST.updateDietSummary({
         dietSummaryId: mealsDietDay.id,
-        meals: selectedMeals.map((meal) => ({
-          ...meal,
-          mealRecipeId: meal.id,
-          portionMultiplier: meal.amount || 1,
-
-          ingredients: (meal.ingredients || []).map((mealIngredient) => ({
-            ...mealIngredient,
-            mealRecipeIngredientId: mealIngredient.id,
-          })),
-        })),
-      };
-
-      return REST.updateDietSummary(objectToUpdate);
+        meals: selectedMeals.map(toDailyMealPayload),
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['diet-summaries'] });
