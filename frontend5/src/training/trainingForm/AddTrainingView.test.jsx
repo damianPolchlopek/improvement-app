@@ -45,7 +45,7 @@ describe('AddTrainingView', () => {
     vi.clearAllMocks();
     REST.getTrainingTemplateByType.mockImplementation(async (type) => ({
       content:
-        type === 'A'
+        type === 'S2A' || type === 'A'
           ? [{ id: 1, name: 'Przysiad', reps: '5/5/5', weight: '100/100/100', type: '', place: '' }]
           : [{ id: 2, name: 'Wiosłowanie', reps: '8/8', weight: '60/60', type: '', place: '' }],
     }));
@@ -55,16 +55,17 @@ describe('AddTrainingView', () => {
     renderView();
 
     // Pierwszy render w pliku (lazy loader trasy + i18n) bywa wolniejszy niż domyślna 1 s.
-    expect(
-      await screen.findByDisplayValue('Wiosłowanie', {}, { timeout: 4000 })
-    ).toBeInTheDocument();
-    expect(REST.getTrainingTemplateByType).toHaveBeenCalledWith('F3A');
-    expect(screen.getByRole('button', { name: 'FBW#3-A' })).toHaveAttribute('aria-pressed', 'true');
+    expect(await screen.findByDisplayValue('Przysiad', {}, { timeout: 4000 })).toBeInTheDocument();
+    expect(REST.getTrainingTemplateByType).toHaveBeenCalledWith('S2A');
+    expect(screen.getByRole('button', { name: 'Siłowy#2-A' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Siłowy A' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Siłowy B' }));
 
-    expect(await screen.findByDisplayValue('Przysiad')).toBeInTheDocument();
-    expect(REST.getTrainingTemplateByType).toHaveBeenCalledWith('A');
+    expect(await screen.findByDisplayValue('Wiosłowanie')).toBeInTheDocument();
+    expect(REST.getTrainingTemplateByType).toHaveBeenCalledWith('B');
   }, 20000); // pierwszy render w pliku (lazy loader trasy + i18n) bywa wolny przy pełnym uruchomieniu
 
   it('shows the last result as set pills with the weight change while typing', async () => {
@@ -82,7 +83,7 @@ describe('AddTrainingView', () => {
 
   it('switches to the advanced form mode', async () => {
     renderView();
-    await screen.findByDisplayValue('Wiosłowanie');
+    await screen.findByDisplayValue('Przysiad');
     expect(screen.queryByLabelText('Miejsce')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Tryb zaawansowany' }));

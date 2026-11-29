@@ -23,18 +23,17 @@ export const TYPE_GROUPS = [
   { key: 'cardio', match: [], ...ACCENTS.gray },
 ];
 
-// Kod typu z nazwy treningu -> grupa. Uwaga: "FBW#3-A/B" i "Siłowy#1-A/B" dają ten sam kod,
-// więc "A" i "B" traktujemy jako trening siłowy.
+// Kod typu z nazwy treningu -> grupa.
 const CODE_GROUPS = {
   A: 'strength',
   B: 'strength',
+  S2A: 'strength',
+  S2B: 'strength',
   C: 'hypertrophy',
   D: 'hypertrophy',
   F: 'fbw',
   F1: 'fbw',
   F2: 'fbw',
-  F3A: 'fbw',
-  F3B: 'fbw',
   K1: 'kettle',
   K2: 'kettle',
   K3: 'kettle',

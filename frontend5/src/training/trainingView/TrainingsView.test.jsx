@@ -150,7 +150,7 @@ describe('trainingWeeks', () => {
     expect(typeLabel('K1')).toBe('Kettle K1');
     expect(typeLabel('XYZ')).toBe('XYZ');
     expect(typeGroup('Siłowy B').key).toBe('strength');
-    expect(typeGroup('FBW#3-A').key).toBe('fbw');
+    expect(typeGroup('FBW#1-F1').key).toBe('fbw');
     expect(typeGroup('Rower').key).toBe('cardio');
   });
 

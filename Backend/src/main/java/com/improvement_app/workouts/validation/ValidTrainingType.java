@@ -15,7 +15,7 @@ import java.lang.annotation.Target;
  */
 @Target({ElementType.PARAMETER, ElementType.FIELD})
 @Retention(RetentionPolicy.RUNTIME)
-@Pattern(regexp = "^(A|B|C|D|E|K1|K2|K3|KARDIO|F1|F2|F3A|F3B|F)$",
+@Pattern(regexp = "^(A|B|C|D|E|K1|K2|K3|KARDIO|F1|F2|S2A|S2B|F)$",
         message = "Nieprawidłowy typ treningu")
 @Constraint(validatedBy = {})
 public @interface ValidTrainingType {

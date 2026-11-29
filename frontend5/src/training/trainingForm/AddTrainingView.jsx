@@ -12,7 +12,7 @@ import TrainingTypeChips from '../component/TrainingTypeChips';
 
 export default function AddTrainingView() {
   const [isSimpleForm, setIsSimpleForm] = useState(true);
-  const [trainingType, setTrainingType] = useState('F3A');
+  const [trainingType, setTrainingType] = useState('S2A');
   const { t } = useTranslation();
 
   // Szablon ładuje się automatycznie przy wejściu i po każdej zmianie typu
