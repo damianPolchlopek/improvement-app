@@ -15,7 +15,7 @@ import {
   TableRow,
   Typography,
 } from '@mui/material';
-import { ArrowBack, KeyboardArrowDown, TrendingFlat, TrendingUp } from '@mui/icons-material';
+import { ArrowBack, KeyboardArrowDown } from '@mui/icons-material';
 
 import REST from '../../utils/REST';
 import ErrorAlert from '../../component/error/ErrorAlert';
@@ -24,48 +24,9 @@ import { averageWeight } from '../component/sets';
 import SetPills from '../component/SetPills';
 import WeightDelta from '../component/WeightDelta';
 
-// Wartości ExerciseProgress z backendu ("Zwiększyć" / "Zostawić").
-const PROGRESS_STYLES = {
-  Zwiększyć: {
-    key: 'increase',
-    icon: <TrendingUp sx={{ fontSize: 14 }} />,
-    sx: { bgcolor: 'status.doneBg', color: 'status.done' },
-  },
-  Zostawić: {
-    key: 'keep',
-    icon: <TrendingFlat sx={{ fontSize: 14 }} />,
-    sx: { bgcolor: 'surface.chip', color: 'text.secondary' },
-  },
-};
-
-function ProgressTag({ progress }) {
-  const { t } = useTranslation();
-  const style = PROGRESS_STYLES[progress];
-  if (!progress) return null;
-  return (
-    <Box
-      component="span"
-      sx={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: 0.5,
-        px: 1,
-        py: 0.125,
-        borderRadius: 1.5,
-        fontSize: 12,
-        whiteSpace: 'nowrap',
-        ...(style?.sx ?? { bgcolor: 'surface.chip', color: 'text.secondary' }),
-      }}
-    >
-      {style?.icon}
-      {style ? t(`training.progress.${style.key}`) : progress}
-    </Box>
-  );
-}
-
 // Dla ćwiczenia z treningu szuka jego poprzedniego wykonania w historii (wspólny cache
-// dla wszystkich treningów) i pokazuje zmianę ciężaru.
-function PreviousWeightDelta({ exercise }) {
+// dla wszystkich treningów) i pokazuje zmianę ciężaru albo objętości (metric).
+function PreviousDelta({ exercise, metric }) {
   const { data } = useQuery({
     queryKey: ['exercise-history', exercise.name],
     queryFn: async () => (await REST.getExercisesByName(exercise.name)).content,
@@ -78,7 +39,7 @@ function PreviousWeightDelta({ exercise }) {
     .filter((entry) => entry.id !== exercise.id && entry.date && entry.date < exercise.date)
     .sort((a, b) => (a.date < b.date ? 1 : -1))[0];
 
-  return <WeightDelta current={exercise} previous={previous} />;
+  return <WeightDelta current={exercise} previous={previous} metric={metric} />;
 }
 
 // Tabela ćwiczeń: gęstsza niż domyślna z motywu i wyrównana do krawędzi rozwiniętego wiersza.
@@ -90,7 +51,7 @@ const exerciseTableSx = {
 };
 
 // Jeden trening w tygodniu: etykieta dnia, typ, data i numer.
-// Po rozwinięciu ćwiczenia z seriami i postępem; kliknięcie nazwy ćwiczenia pokazuje jego historię.
+// Po rozwinięciu ćwiczenia z seriami, zmianą ciężaru i objętości; kliknięcie nazwy ćwiczenia pokazuje jego historię.
 export default function SingleTraining({ training }) {
   const [isOpen, setIsOpen] = useState(false);
   const [historyOf, setHistoryOf] = useState(null);
@@ -222,7 +183,7 @@ export default function SingleTraining({ training }) {
                     <TableCell>{historyOf ? t('exercise.date') : t('exercise.name')}</TableCell>
                     <TableCell>{t('training.sets')}</TableCell>
                     <TableCell>{t('training.weightChange')}</TableCell>
-                    <TableCell align="right">{t('exercise.progress')}</TableCell>
+                    <TableCell align="right">{t('training.capacityChange')}</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -256,17 +217,20 @@ export default function SingleTraining({ training }) {
                       <TableCell>
                         <SetPills reps={exercise.reps} weight={exercise.weight} />
                       </TableCell>
-                      <TableCell>
-                        {historyOf ? (
-                          // Historia jest posortowana od najnowszych – poprzednie wykonanie jest niżej.
-                          <WeightDelta current={exercise} previous={data[index + 1]} />
-                        ) : (
-                          <PreviousWeightDelta exercise={exercise} />
-                        )}
-                      </TableCell>
-                      <TableCell align="right">
-                        <ProgressTag progress={exercise.progress} />
-                      </TableCell>
+                      {['weight', 'capacity'].map((metric) => (
+                        <TableCell key={metric} align={metric === 'capacity' ? 'right' : 'left'}>
+                          {historyOf ? (
+                            // Historia jest posortowana od najnowszych – poprzednie wykonanie jest niżej.
+                            <WeightDelta
+                              current={exercise}
+                              previous={data[index + 1]}
+                              metric={metric}
+                            />
+                          ) : (
+                            <PreviousDelta exercise={exercise} metric={metric} />
+                          )}
+                        </TableCell>
+                      ))}
                     </TableRow>
                   ))}
                 </TableBody>

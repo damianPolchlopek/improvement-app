@@ -60,7 +60,7 @@ describe('TrainingsView (tydzień po tygodniu)', () => {
     expect(screen.getByText(/1 trening$/)).toBeInTheDocument();
   });
 
-  it('expands a training to show exercises, progress, place and exercise history', async () => {
+  it('expands a training to show exercises, weight/capacity change and exercise history', async () => {
     renderView();
 
     const row = await screen.findByRole('button', { name: /Siłowy A/ });
@@ -73,12 +73,15 @@ describe('TrainingsView (tydzień po tygodniu)', () => {
     ).toBeInTheDocument();
     expect(REST.getExercises).toHaveBeenCalledWith('412 - 24.11.2026r. - A');
     expect(await screen.findByText('Przysiad')).toBeInTheDocument();
-    expect(screen.getByText('zwiększyć')).toBeInTheDocument();
+    expect(screen.queryByText('zwiększyć')).not.toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Zmiana objętości' })).toBeInTheDocument();
     expect(screen.queryByText('Siłownia')).not.toBeInTheDocument();
     expect(screen.getAllByText('×')).toHaveLength(3);
     // Średnio (100+100+105)/3 ≈ 101,7 kg vs 95 kg poprzednio (10.11) -> ▲ 6,7 kg
     expect(await screen.findByText('6,7 kg')).toBeInTheDocument();
-    expect(screen.getByLabelText('▲')).toBeInTheDocument();
+    // Objętość 5×100+5×100+5×105 = 1525 vs 2×5×95 = 950 -> ▲ 575 kg
+    expect(screen.getByText('575 kg')).toBeInTheDocument();
+    expect(screen.getAllByLabelText('▲')).toHaveLength(2);
 
     fireEvent.click(screen.getByText('Przysiad'));
     expect(await screen.findByText('Historia: Przysiad')).toBeInTheDocument();
@@ -86,6 +89,7 @@ describe('TrainingsView (tydzień po tygodniu)', () => {
     // W historii zmiana liczona względem wiersza niżej; najstarszy wpis nie ma porównania.
     expect(await screen.findByText('10.11.2026')).toBeInTheDocument();
     expect(screen.getAllByText('6,7 kg')).toHaveLength(1);
+    expect(screen.getAllByText('575 kg')).toHaveLength(1);
   });
 
   it('shows a decrease and no change', async () => {
@@ -107,8 +111,10 @@ describe('TrainingsView (tydzień po tygodniu)', () => {
 
     // Maks. ciężar ten sam (105 kg), ale średnio 95 kg vs ≈101,7 kg -> ▼ 6,7 kg
     expect(await screen.findByText('6,7 kg')).toBeInTheDocument();
-    expect(screen.getByLabelText('▼')).toBeInTheDocument();
-    expect(await screen.findByText('=')).toBeInTheDocument();
+    // Objętość 1425 vs 1525 -> ▼ 100 kg
+    expect(screen.getByText('100 kg')).toBeInTheDocument();
+    expect(screen.getAllByLabelText('▼')).toHaveLength(2);
+    expect(await screen.findAllByText('=')).toHaveLength(2);
   });
 
   it('filters trainings by type group', async () => {

@@ -1,14 +1,16 @@
 import { useTranslation } from 'react-i18next';
 import { Box, Tooltip } from '@mui/material';
 import { ArrowDropDown, ArrowDropUp } from '@mui/icons-material';
-import { formatSets, weightChange } from './sets';
+import { capacityChange, formatSets, weightChange } from './sets';
 import { localeOf } from '../trainingView/trainingWeeks';
 
-// Zmiana średniego ciężaru serii względem poprzedniego wykonania ćwiczenia: ▲ 5 kg / ▼ 2,5 kg / =.
-export default function WeightDelta({ current, previous }) {
+// Zmiana względem poprzedniego wykonania ćwiczenia: ▲ 5 kg / ▼ 2,5 kg / =.
+// metric="weight" – średni ciężar serii; metric="capacity" – objętość (suma powt. × kg).
+export default function WeightDelta({ current, previous, metric = 'weight' }) {
   const { t, i18n } = useTranslation();
   const locale = localeOf(i18n.language);
-  const diff = weightChange(current, previous);
+  const diff =
+    metric === 'capacity' ? capacityChange(current, previous) : weightChange(current, previous);
   if (diff == null) return null;
 
   const Icon = diff > 0 ? ArrowDropUp : ArrowDropDown;

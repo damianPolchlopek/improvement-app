@@ -36,6 +36,19 @@ export function weightChange(current, previous) {
   return now == null || before == null ? null : roundKg(now - before);
 }
 
+// Objętość (capacity) ćwiczenia: suma powtórzenia × ciężar ze wszystkich serii (jak w backendzie).
+export const capacity = (exercise) => {
+  const sets = exercise && toSets(exercise.reps, exercise.weight);
+  return sets ? sets.reduce((sum, set) => sum + Number(set.reps) * Number(set.weight), 0) : null;
+};
+
+// Zmiana objętości (kg, zaokrąglona do 0,1) albo null, gdy nie da się porównać.
+export function capacityChange(current, previous) {
+  const now = capacity(current);
+  const before = capacity(previous);
+  return now == null || before == null ? null : roundKg(now - before);
+}
+
 export const formatSets = (reps, weight) =>
   toSets(reps, weight)
     ?.map((set) => `${set.reps}×${set.weight}`)
