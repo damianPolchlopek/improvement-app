@@ -125,7 +125,8 @@ Adres backendu, z którym łączy się frontend, konfigurowany jest zmienną `VI
     wartość z CoinMarketCap), dominacja BTC (`CRYPTOCAP:BTC.D`) i Others
     (`CRYPTOCAP:OTHERS.D`); „Derywatywy”: open interest
     (`*.P_OI` × cena kontraktu, czyli wartość w USDT)
-    i funding rate (`*.P_FR`) z Binance i Coinbase. Domyślnie świece dzienne (1D); historia, zoom i wybór
+    i funding rate (`*.P_FR`) z Binance i Coinbase, plus przyciski „Heatmapa likwidacji” i „Mapa likwidacji” otwierające
+    Coinglass w nowej karcie dla wybranej monety (Coinglass blokuje iframe). Domyślnie świece dzienne (1D); historia, zoom i wybór
     okresu są wbudowane w widget; bez kluczy API.
 - `public/` – Statyczne zasoby serwowane bez przetwarzania (favicon, manifest)
 
