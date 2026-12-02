@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Box, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
-import { Sensors } from '@mui/icons-material';
+import { Box, Button, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material';
+import { OpenInNew, Sensors } from '@mui/icons-material';
 
 import REST from '../../utils/REST';
 import TradingViewChart from './TradingViewChart';
@@ -30,6 +30,19 @@ const TOP_TICKERS = [
 const TICKERS_PER_ROW = 4;
 
 const DERIVATIVE_COINS = ['BTC', 'ETH'];
+// Coinglass blocks iframes (frame-ancestors 'self'), so its liquidation pages open in a new tab.
+const COINGLASS_LINKS = [
+  {
+    key: 'heatmap',
+    titleKey: 'finance.live.liquidationHeatmap',
+    url: 'https://www.coinglass.com/pro/futures/LiquidationHeatMap',
+  },
+  {
+    key: 'map',
+    titleKey: 'finance.live.liquidationMap',
+    url: 'https://www.coinglass.com/pro/futures/LiquidationMap',
+  },
+];
 
 // Spot price charts (TradingView symbols). OANDA spot metals work in the free widget.
 const CRYPTO_CHARTS = [
@@ -140,18 +153,32 @@ export default function LiveMarketView() {
           id="derivatives"
           title={t('finance.live.derivatives')}
           actions={
-            <ToggleButtonGroup
-              size="small"
-              exclusive
-              value={coin}
-              onChange={(_, value) => value && setCoin(value)}
-            >
-              {DERIVATIVE_COINS.map((c) => (
-                <ToggleButton key={c} value={c} sx={{ px: 1.5 }}>
-                  {c}
-                </ToggleButton>
+            <>
+              {COINGLASS_LINKS.map((link) => (
+                <Button
+                  key={link.key}
+                  size="small"
+                  href={`${link.url}?coin=${coin}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  endIcon={<OpenInNew fontSize="small" />}
+                >
+                  {t(link.titleKey)}
+                </Button>
               ))}
-            </ToggleButtonGroup>
+              <ToggleButtonGroup
+                size="small"
+                exclusive
+                value={coin}
+                onChange={(_, value) => value && setCoin(value)}
+              >
+                {DERIVATIVE_COINS.map((c) => (
+                  <ToggleButton key={c} value={c} sx={{ px: 1.5 }}>
+                    {c}
+                  </ToggleButton>
+                ))}
+              </ToggleButtonGroup>
+            </>
           }
         >
           <DerivativesCharts coin={coin} />
