@@ -1,6 +1,6 @@
-# Frontend5 – Improvement App
+# Frontend5 – Grindtrack
 
-Moduł **frontend5** to nowoczesny frontend aplikacji Improvement App, zbudowany w oparciu o React 19 oraz Material-UI. Projekt korzysta z [Vite](https://vitejs.dev/) jako buildera i dev servera oraz [Vitest](https://vitest.dev/) do testów.
+Moduł **frontend5** to nowoczesny frontend aplikacji Grindtrack, zbudowany w oparciu o React 19 oraz Material-UI. Projekt korzysta z [Vite](https://vitejs.dev/) jako buildera i dev servera oraz [Vitest](https://vitest.dev/) do testów.
 
 ---
 

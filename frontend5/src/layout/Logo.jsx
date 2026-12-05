@@ -14,7 +14,7 @@ const Logo = ({ size = 50 }) => (
     <Box
       component="img"
       src={appLogo}
-      alt="MyApp"
+      alt="Grindtrack"
       sx={{ width: '100%', height: '100%', objectFit: 'contain' }}
     />
   </Box>

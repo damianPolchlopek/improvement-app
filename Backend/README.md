@@ -1,4 +1,4 @@
-# Improvement App – Backend
+# Grindtrack – Backend
 
 ## Spis treści
 
@@ -18,7 +18,7 @@
 
 ## Wstęp
 
-Backend Improvement App to modularna aplikacja napisana w Javie 21 z użyciem Spring Boot 4.1.2. Każda domena funkcjonalna posiada własny pakiet i podział na warstwy, co ułatwia rozwój, testowanie i utrzymanie kodu. Moduł `food` został dodatkowo zorganizowany według architektury heksagonalnej (porty i adaptery).
+Backend Grindtrack to modularna aplikacja napisana w Javie 21 z użyciem Spring Boot 4.1.2. Każda domena funkcjonalna posiada własny pakiet i podział na warstwy, co ułatwia rozwój, testowanie i utrzymanie kodu. Moduł `food` został dodatkowo zorganizowany według architektury heksagonalnej (porty i adaptery).
 
 ---
 

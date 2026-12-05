@@ -1,6 +1,6 @@
-# Improvement App
+# Grindtrack
 
-Improvement App to aplikacja webowa wspierająca codzienne nawyki: zarządzanie dietą i produktami spożywczymi, planowanie treningów, śledzenie finansów (w tym kryptowalut), listy zakupów oraz zadania okresowe. Składa się z backendu (Spring Boot + Java 25) oraz frontendu (React 19 + Material UI).
+Grindtrack to aplikacja webowa wspierająca codzienne nawyki: zarządzanie dietą i produktami spożywczymi, planowanie treningów, śledzenie finansów (w tym kryptowalut), listy zakupów oraz zadania okresowe. Składa się z backendu (Spring Boot + Java 25) oraz frontendu (React 19 + Material UI).
 
 ## Szybki start
 
