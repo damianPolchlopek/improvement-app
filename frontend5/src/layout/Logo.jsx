@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import appLogo from '../assets/logo.png';
+import appLogo from '../assets/logo.svg';
 import { HomeViewUrl } from '../utils/URLHelper';
 
 import { Box } from '@mui/material';

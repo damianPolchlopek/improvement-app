@@ -1,7 +1,7 @@
 import React from 'react';
 import { Box, Typography } from '@mui/material';
 
-import appLogo from '../assets/logo.png';
+import appLogo from '../assets/logo.svg';
 import { HAIRLINE, surfaceSx } from '../tokens';
 
 // Wspólna karta logowania / rejestracji w stylu modułów (płaska powierzchnia, cienka ramka):
@@ -21,25 +21,13 @@ export default function AuthCard({ title, description, maxWidth = 420, footer, c
       <Box component="main" sx={{ ...surfaceSx, width: '100%', maxWidth, textAlign: 'left' }}>
         <Box sx={{ p: { xs: 2.5, sm: 3.5 } }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.75, mb: 3 }}>
+            {/* logo ma własny kafelek (niebieskie tło), więc bez dodatkowej ramki */}
             <Box
-              sx={{
-                width: 48,
-                height: 48,
-                flexShrink: 0,
-                borderRadius: 2.5,
-                bgcolor: 'surface.chip',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Box
-                component="img"
-                src={appLogo}
-                alt=""
-                sx={{ width: 34, height: 34, objectFit: 'contain' }}
-              />
-            </Box>
+              component="img"
+              src={appLogo}
+              alt=""
+              sx={{ width: 48, height: 48, flexShrink: 0 }}
+            />
             <Box sx={{ minWidth: 0 }}>
               <Typography variant="h5" component="h1" sx={{ fontWeight: 500, lineHeight: 1.2 }}>
                 {title}
