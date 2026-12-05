@@ -67,7 +67,7 @@ function ResponsiveAppBar({ onDrawerToggle }) {
               variant="subtitle1"
               sx={{ fontWeight: 600, letterSpacing: 0.3, display: { xs: 'none', sm: 'block' } }}
             >
-              Improvement
+              Grindtrack
             </Typography>
           </Box>
 
