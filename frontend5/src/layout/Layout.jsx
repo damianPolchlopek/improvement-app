@@ -46,7 +46,7 @@ export default function Layout() {
       <TokenRefreshNotification />
 
       <Drawer
-        slotProps={{ paper: { style: { width: 248 } } }}
+        slotProps={{ paper: { style: { width: 200 } } }}
         variant="temporary"
         open={mobileOpen}
         onClose={handleDrawerToggle}
