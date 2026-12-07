@@ -23,6 +23,8 @@ public class MealIngredientMapper {
                 entity.getName(),
                 entity.getAmount(),
                 entity.getUnit(),
+                entity.getBaseAmount(),
+                entity.getBaseUnit(),
                 entity.getProductEntity() != null ? productMapper.toDomain(entity.getProductEntity()) : null
         );
     }
@@ -36,7 +38,9 @@ public class MealIngredientMapper {
                 domain.id(),
                 domain.name(),
                 domain.amount(),
-                domain.unit()
+                domain.unit(),
+                domain.baseAmount(),
+                domain.baseUnit()
                 // Uwaga: powiązanie z productEntity celowo pominięte (brak pełnych danych)
         );
     }

@@ -34,20 +34,30 @@ public class MealIngredientEntity {
     private double amount;
     @Enumerated(EnumType.STRING)
     private Unit unit;
+    // Ilość w jednostce produktu (gram / ml / sztuk) do liczenia makro; null gdy nieuzupełniona
+    @Column(name = "base_amount")
+    private Double baseAmount;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "base_unit")
+    private Unit baseUnit;
 
-
-    public MealIngredientEntity(Long id, String name, double amount, Unit unit) {
+    public MealIngredientEntity(Long id, String name, double amount, Unit unit, Double baseAmount, Unit baseUnit) {
         this.id = id;
         this.name = name;
         this.amount = amount;
         this.unit = unit;
+        this.baseAmount = baseAmount;
+        this.baseUnit = baseUnit;
     }
 
-    public MealIngredientEntity(ProductEntity productEntity, String name, double amount, Unit unit, MealRecipeEntity mealRecipeEntity) {
+    public MealIngredientEntity(ProductEntity productEntity, String name, double amount, Unit unit,
+                                Double baseAmount, Unit baseUnit, MealRecipeEntity mealRecipeEntity) {
         this.productEntity = productEntity;
         this.name = name;
         this.amount = amount;
         this.unit = unit;
+        this.baseAmount = baseAmount;
+        this.baseUnit = baseUnit;
         this.mealRecipeEntity = mealRecipeEntity;
     }
 
@@ -58,6 +68,8 @@ public class MealIngredientEntity {
                 ", name='" + name + '\'' +
                 ", amount=" + amount +
                 ", unit=" + unit +
+                ", baseAmount=" + baseAmount +
+                ", baseUnit=" + baseUnit +
                 ", productId=" + productEntity.getId() +
                 '}';
     }

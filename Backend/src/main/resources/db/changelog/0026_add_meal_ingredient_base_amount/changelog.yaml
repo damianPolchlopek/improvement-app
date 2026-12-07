@@ -1,0 +1,8 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0026-add-meal-ingredient-base-amount
+      author: Damian Polchlopek
+      changes:
+        - sqlFile:
+            path: 001-add-base-amount-columns.sql
+            relativeToChangelogFile: true

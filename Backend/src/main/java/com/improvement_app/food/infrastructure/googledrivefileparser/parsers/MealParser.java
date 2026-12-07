@@ -9,6 +9,7 @@ import com.improvement_app.food.domain.enums.MealType;
 import com.improvement_app.food.domain.enums.Unit;
 import com.improvement_app.food.infrastructure.googledrivefileparser.GoogleDriveFilesHelper;
 import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
@@ -82,6 +83,8 @@ public class MealParser extends GoogleDriveFilesHelper {
         final int NAME_INDEX = 1;
         final int AMOUNT_INDEX = 2;
         final int UNIT_INDEX = 3;
+        final int BASE_AMOUNT_INDEX = 4;
+        final int BASE_UNIT_INDEX = 5;
 
         List<MealIngredientEntity> mealIngredientEntities = new ArrayList<>();
         for (final Row row : sheet) {
@@ -97,12 +100,57 @@ public class MealParser extends GoogleDriveFilesHelper {
             cell = row.getCell(UNIT_INDEX);
             final Unit unit = parseUnit(cell.getStringCellValue());
 
+            Double baseAmount = readOptionalNumber(row.getCell(BASE_AMOUNT_INDEX));
+            Unit baseUnit = readOptionalUnit(row.getCell(BASE_UNIT_INDEX));
+            // Składnik w gramach / ml nie potrzebuje osobnej ilości bazowej
+            if (baseAmount == null && baseUnit == null && isBaseUnit(unit)) {
+                baseAmount = amount;
+                baseUnit = unit;
+            }
+            validateBase(name, baseAmount, baseUnit);
+
             final ProductEntity productEntity = products.get((long) productId);
-            MealIngredientEntity mealIngredientEntity = new MealIngredientEntity(productEntity, name, amount, unit, mealRecipeEntity);
+            MealIngredientEntity mealIngredientEntity = new MealIngredientEntity(
+                    productEntity, name, amount, unit, baseAmount, baseUnit, mealRecipeEntity);
             mealIngredientEntities.add(mealIngredientEntity);
         }
 
         return mealIngredientEntities;
+    }
+
+    private Double readOptionalNumber(Cell cell) {
+        if (cell == null || cell.getCellType() == CellType.BLANK) {
+            return null;
+        }
+        if (cell.getCellType() == CellType.STRING) {
+            String value = cell.getStringCellValue().trim();
+            return value.isEmpty() ? null : Double.parseDouble(value.replace(',', '.'));
+        }
+        return cell.getNumericCellValue();
+    }
+
+    private Unit readOptionalUnit(Cell cell) {
+        if (cell == null || cell.getCellType() == CellType.BLANK) {
+            return null;
+        }
+        if (cell.getCellType() != CellType.STRING) {
+            throw new IllegalArgumentException("Base unit cell must be text, got: " + cell.getCellType()
+                    + " in row " + (cell.getRowIndex() + 1));
+        }
+        String value = cell.getStringCellValue().trim();
+        return value.isEmpty() ? null : parseUnit(value);
+    }
+
+    private boolean isBaseUnit(Unit unit) {
+        return unit == Unit.gram || unit == Unit.ml;
+    }
+
+    // Jednostka bazowa = jednostka produktu (gram, ml albo sztuk), więc nie ograniczamy jej do g/ml
+    private void validateBase(String ingredientName, Double baseAmount, Unit baseUnit) {
+        if ((baseAmount == null) != (baseUnit == null)) {
+            throw new IllegalArgumentException(
+                    "Ingredient '" + ingredientName + "' needs both base amount and base unit, or neither");
+        }
     }
 
     private List<String> parseRecipeSheet(XSSFSheet sheet) {
