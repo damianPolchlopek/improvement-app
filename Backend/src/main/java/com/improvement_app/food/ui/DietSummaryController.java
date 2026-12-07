@@ -106,7 +106,7 @@ public class DietSummaryController {
             @Valid @RequestBody CreateDietSummaryRequest createRequest,
             @AuthenticationPrincipal(expression = "id") Long userId) {
 
-        log.debug("User {} creating new diet summary for date: {}", userId, LocalDate.now());
+        log.debug("User {} creating new diet summary for date: {}", userId, createRequest.date() != null ? createRequest.date() : LocalDate.now());
 
         DietSummary createdDiet = dietSummaryManagementUseCase.saveDietDaySummary(userId, createRequest);
 

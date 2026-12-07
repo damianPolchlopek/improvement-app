@@ -7,6 +7,7 @@ import com.improvement_app.food.ui.requests.calculate.CalculateDietRequest;
 import com.improvement_app.food.ui.requests.calculate.CalculateMealRequest;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PastOrPresent;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -15,7 +16,11 @@ import java.util.stream.IntStream;
 public record CreateDietSummaryRequest(
         @NotNull(message = "Lista posiłków nie może być null")
         @NotEmpty(message = "Lista posiłków nie może być pusta")
-        List<CreateDailyMealRequest> meals
+        List<CreateDailyMealRequest> meals,
+
+        // Opcjonalna (yyyy-MM-dd); brak = dzisiaj
+        @PastOrPresent(message = "Data nie może być z przyszłości")
+        LocalDate date
 ) {
         // Wynik przeliczenia ma posiłki w tej samej kolejności co `meals`
         public DietSummary toDietSummary(DayCalculateResult calculateResult) {
@@ -29,7 +34,7 @@ public record CreateDietSummaryRequest(
                         calculateResult.protein(),
                         calculateResult.carbohydrates(),
                         calculateResult.fat(),
-                        LocalDate.now(),
+                        date != null ? date : LocalDate.now(),
                         dailyMeals
                 );
         }
