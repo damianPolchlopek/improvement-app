@@ -35,10 +35,18 @@ public class DailyMealIngredientEntity {
     @Enumerated(EnumType.STRING)
     private Unit unit;
 
-    public DailyMealIngredientEntity(Long id, String name, double amount, Unit unit) {
+    // Ilość w jednostce produktu (gram / ml / sztuk) do liczenia makro; null w starych danych
+    private Double baseAmount;
+    @Enumerated(EnumType.STRING)
+    private Unit baseUnit;
+
+    public DailyMealIngredientEntity(Long id, String name, double amount, Unit unit,
+                                     Double baseAmount, Unit baseUnit) {
         this.id = id;
         this.name = name;
         this.amount = amount;
         this.unit = unit;
+        this.baseAmount = baseAmount;
+        this.baseUnit = baseUnit;
     }
 }

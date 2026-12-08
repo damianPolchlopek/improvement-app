@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { mapMealMacrosByRecipeId, toDailyMealPayload } from './dailyMealPayload';
+import {
+  mapMealMacrosByRecipeId,
+  toDailyMealPayload,
+  withIngredientAmount,
+} from './dailyMealPayload';
 
 const recipeIngredient = { id: 501, productId: 3, name: 'Płatki', amount: 50, unit: 'gram' };
 
@@ -19,7 +23,17 @@ describe('toDailyMealPayload', () => {
       mealRecipeId: 12,
       name: 'Owsianka',
       portionMultiplier: 2,
-      ingredients: [{ id: null, productId: 3, name: 'Płatki', amount: 50, unit: 'gram' }],
+      ingredients: [
+        {
+          id: null,
+          productId: 3,
+          name: 'Płatki',
+          amount: 50,
+          unit: 'gram',
+          baseAmount: null,
+          baseUnit: null,
+        },
+      ],
     });
   });
 
@@ -46,6 +60,31 @@ describe('toDailyMealPayload', () => {
     expect(payload).not.toHaveProperty('kcal');
     // amount: -1 z listy przepisów nie może dać ujemnej porcji
     expect(toDailyMealPayload({ mealRecipeId: 40, amount: -1 }).portionMultiplier).toBe(1);
+  });
+});
+
+describe('base amount', () => {
+  const spoons = {
+    productId: 5,
+    name: 'Olej',
+    amount: 2,
+    unit: 'łyżka',
+    baseAmount: 20,
+    baseUnit: 'ml',
+  };
+
+  it('is sent to the backend for macro calculation', () => {
+    const payload = toDailyMealPayload({ mealRecipeId: 1, amount: 1, ingredients: [spoons] });
+    expect(payload.ingredients[0]).toMatchObject({ amount: 2, baseAmount: 20, baseUnit: 'ml' });
+  });
+
+  it('scales with the edited display amount', () => {
+    expect(withIngredientAmount(spoons, 3)).toMatchObject({ amount: 3, baseAmount: 30 });
+  });
+
+  it('stays empty for old data without base amount', () => {
+    const legacy = { productId: 5, amount: 2, unit: 'gram' };
+    expect(withIngredientAmount(legacy, 4)).toMatchObject({ amount: 4, baseAmount: undefined });
   });
 });
 

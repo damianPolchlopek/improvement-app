@@ -18,6 +18,9 @@ export function toDailyMealPayload(meal) {
       name: ingredient.name,
       amount: ingredient.amount,
       unit: ingredient.unit,
+      // Ilość w jednostce produktu (np. 20 ml zamiast 2 łyżek) — z niej backend liczy makro
+      baseAmount: ingredient.baseAmount ?? null,
+      baseUnit: ingredient.baseUnit ?? null,
     })),
   };
 }
@@ -25,4 +28,17 @@ export function toDailyMealPayload(meal) {
 // Backend zwraca makro posiłków w kolejności z żądania.
 export function mapMealMacrosByRecipeId(meals, mealResults = []) {
   return Object.fromEntries(meals.map((meal, index) => [meal.mealRecipeId, mealResults[index]]));
+}
+
+// Zmiana ilości wyświetlanej (np. łyżek) skaluje proporcjonalnie ilość bazową (g/ml/szt.),
+// bo to z niej backend liczy makro.
+export function withIngredientAmount(ingredient, newAmount) {
+  const canScaleBase = ingredient.baseAmount != null && ingredient.amount > 0;
+  return {
+    ...ingredient,
+    amount: newAmount,
+    baseAmount: canScaleBase
+      ? (ingredient.baseAmount * newAmount) / ingredient.amount
+      : ingredient.baseAmount,
+  };
 }

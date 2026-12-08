@@ -76,6 +76,19 @@ class CalculationMacroelementsServiceTest {
     }
 
     @Test
+    void ingredientInSpoonsIsCalculatedFromBaseAmount() {
+        when(productPort.getProducts(anyList())).thenReturn(List.of(oats));
+
+        // 2 łyżki = 20 g: makro liczone z 20 g, a nie z „2” jak z gramów
+        DayCalculateResult result = service.recalculateDayMacro(List.of(
+                new CalculateMealRequest(10L, 1, List.of(
+                        new CalculateMealIngredientRequest(1L, "x", 2, Unit.łyżka, 20.0, Unit.gram)))));
+
+        assertThat(result.meals().getFirst().kcal()).isCloseTo(40, within(1e-9));
+        assertThat(result.meals().getFirst().fat()).isCloseTo(1, within(1e-9));
+    }
+
+    @Test
     void unknownProductIsRejected() {
         when(productPort.getProducts(anyList())).thenReturn(List.of());
 
@@ -92,7 +105,7 @@ class CalculationMacroelementsServiceTest {
     }
 
     private static CalculateMealIngredientRequest ingredient(Long productId, double amount) {
-        return new CalculateMealIngredientRequest(productId, "x", amount, Unit.gram);
+        return new CalculateMealIngredientRequest(productId, "x", amount, Unit.gram, null, null);
     }
 
     private static MealRecipe recipe(Long id, double kcal) {

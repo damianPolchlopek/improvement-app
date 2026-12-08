@@ -106,3 +106,7 @@ databaseChangeLog:
   - include:
       file: 0026_add_meal_ingredient_base_amount/changelog.yaml
       relativeToChangelogFile: true
+
+  - include:
+      file: 0027_add_daily_meal_ingredient_base_amount/changelog.yaml
+      relativeToChangelogFile: true

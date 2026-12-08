@@ -9,7 +9,9 @@ public record UpdateDailyMealIngredientRequest(
         Long productId,
         String name,
         double amount,
-        Unit unit
+        Unit unit,
+        Double baseAmount,
+        Unit baseUnit
 ) {
     public DailyMealIngredient toDailyMealIngredient() {
         return new DailyMealIngredient(
@@ -17,7 +19,9 @@ public record UpdateDailyMealIngredientRequest(
                 this.productId,
                 this.name,
                 this.amount,
-                this.unit
+                this.unit,
+                this.baseAmount,
+                this.baseUnit
         );
     }
 
@@ -26,7 +30,9 @@ public record UpdateDailyMealIngredientRequest(
                 productId,
                 name,
                 amount,
-                unit
+                unit,
+                baseAmount,
+                baseUnit
         );
     }
 }

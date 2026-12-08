@@ -88,7 +88,8 @@ public class CalculationMacroelementsService implements CalculationManagementUse
                 throw new IllegalArgumentException("Product not found with id: " + ingredient.productId());
             }
 
-            double factor = ingredient.amount() / product.amount();
+            // Ilość w jednostce produktu (np. 20 ml), a nie wyświetlana (np. 2 łyżki)
+            double factor = ingredient.amountInProductUnit() / product.amount();
             kcal += factor * product.kcal();
             protein += factor * product.protein();
             carbohydrates += factor * product.carbohydrates();

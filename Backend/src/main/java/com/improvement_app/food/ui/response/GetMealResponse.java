@@ -49,7 +49,9 @@ public record GetMealResponse(
                                 ingredient.product().id(),
                                 ingredient.name(),
                                 ingredient.amount(),
-                                ingredient.unit()
+                                ingredient.unit(),
+                                ingredient.baseAmount(),
+                                ingredient.baseUnit()
                                 ))
                         .toList(),
                 meal.recipe(),

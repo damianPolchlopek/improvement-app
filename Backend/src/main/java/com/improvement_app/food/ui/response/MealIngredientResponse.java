@@ -7,5 +7,7 @@ public record MealIngredientResponse(
         long productId,
         String name,
         double amount,
-        Unit unit
+        Unit unit,
+        Double baseAmount,
+        Unit baseUnit
 ) { }

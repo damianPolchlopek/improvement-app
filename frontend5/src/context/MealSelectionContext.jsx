@@ -1,5 +1,6 @@
 import { createContext, useState, useContext, useCallback } from 'react';
 import { useDietCalculation } from './useDietCalculation';
+import { withIngredientAmount } from './dailyMealPayload';
 
 // Create the context
 const MealSelectionContext = createContext();
@@ -75,7 +76,7 @@ export function MealSelectionProvider({ children, initialSelected = [] }) {
               ...meal,
               ingredients: meal.ingredients.map((ingredient) =>
                 ingredient.productId === productId
-                  ? { ...ingredient, amount: newMealIngredientAmount }
+                  ? withIngredientAmount(ingredient, newMealIngredientAmount)
                   : ingredient
               ),
             }

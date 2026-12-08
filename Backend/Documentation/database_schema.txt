@@ -39,6 +39,8 @@ Table food_daily_meal_ingredient {
   name varchar
   amount double
   unit varchar
+  base_amount double [note: 'ilość w jednostce produktu do liczenia makro']
+  base_unit varchar [note: 'jednostka produktu: gram, ml lub sztuk']
   created_at timestamptz
   created_by varchar
   updated_at timestamptz

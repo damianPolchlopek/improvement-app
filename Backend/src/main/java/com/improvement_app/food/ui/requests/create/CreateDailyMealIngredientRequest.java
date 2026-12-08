@@ -8,7 +8,9 @@ public record CreateDailyMealIngredientRequest(
         Long productId,
         String name,
         double amount,
-        Unit unit
+        Unit unit,
+        Double baseAmount,
+        Unit baseUnit
 ) {
     public DailyMealIngredient toDailyMealIngredient() {
         return new DailyMealIngredient(
@@ -16,7 +18,9 @@ public record CreateDailyMealIngredientRequest(
                 this.productId,
                 this.name,
                 this.amount,
-                this.unit
+                this.unit,
+                this.baseAmount,
+                this.baseUnit
         );
     }
 
@@ -25,7 +29,9 @@ public record CreateDailyMealIngredientRequest(
                 productId,
                 name,
                 amount,
-                unit
+                unit,
+                baseAmount,
+                baseUnit
         );
     }
 }

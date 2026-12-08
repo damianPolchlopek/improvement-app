@@ -26,7 +26,9 @@ public class DailyMealIngredientMapper {
                 entity.getProduct().getId(),
                 entity.getName(),
                 entity.getAmount(),
-                entity.getUnit()
+                entity.getUnit(),
+                entity.getBaseAmount(),
+                entity.getBaseUnit()
         );
     }
 
@@ -39,7 +41,9 @@ public class DailyMealIngredientMapper {
                 domain.id(),
                 domain.name(),
                 domain.amount(),
-                domain.unit()
+                domain.unit(),
+                domain.baseAmount(),
+                domain.baseUnit()
         );
 
         if (domain.productId() != null) {
