@@ -41,6 +41,10 @@ const statistic = 'statistic/';
 axios.defaults.withCredentials = true;
 axios.defaults.timeout = 60000;
 
+// Refresh sesji blokuje start aplikacji / ponawiane requesty. Po wznowieniu karty
+// na telefonie połączenie bywa martwe — nie czekamy na nie pełnej minuty.
+export const REFRESH_TIMEOUT_MS = 15000;
+
 // === Interceptor 401: automatyczne odświeżenie tokenu albo wylogowanie ===
 // Frontend nie widzi httpOnly cookie z JWT — gdy backend odrzuci request (401),
 // próbujemy raz odświeżyć sesję i ponowić; jeśli się nie uda, sprowadzamy front
@@ -91,7 +95,11 @@ axios.interceptors.response.use(
 
     isRefreshing = true;
     try {
-      const { data } = await axios.post(serverUrl + apiV1 + 'auth/refresh-token', {});
+      const { data } = await axios.post(
+        serverUrl + apiV1 + 'auth/refresh-token',
+        {},
+        { timeout: REFRESH_TIMEOUT_MS }
+      );
       // Zaktualizuj lokalny zapis czasu wygaśnięcia (bookkeeping front-endu)
       setAccessTokenExpiresAt(data?.accessTokenExpiresAt);
       flushQueue(null);
@@ -352,7 +360,9 @@ export default class REST {
 
   static refreshTokenRequest() {
     // refresh_token jest wysyłany automatycznie jako httpOnly cookie
-    return post(serverUrl + apiV1 + 'auth/refresh-token', {});
+    return axios
+      .post(serverUrl + apiV1 + 'auth/refresh-token', {}, { timeout: REFRESH_TIMEOUT_MS })
+      .then((r) => r.data);
   }
 
   static logoutUser() {

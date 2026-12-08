@@ -124,6 +124,10 @@ const router = createBrowserRouter([
     element: <Layout theme={theme} />,
     errorElement,
     loader: tokenLoader,
+    // Podczas pierwszego ładowania router czeka na tokenLoader (cichy refresh sesji).
+    // Bez fallbacku React Router nie renderuje wtedy nic → pusta strona, np. po
+    // powrocie do odświeżonej przez telefon karty, gdy request jeszcze wisi.
+    hydrateFallbackElement: <PageLoader />,
     children: [
       { index: true, element: <HomeView /> },
       {
