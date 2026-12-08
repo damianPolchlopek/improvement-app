@@ -17,3 +17,8 @@ export async function action() {
 
   return redirect('/login');
 }
+
+// GET /logout (np. telefon przeładował kartę zostawioną na tym adresie po wylogowaniu
+// w tle): trasa nie ma widoku, więc bez loadera zostawała pusta strona. Kończymy
+// wylogowanie tak samo jak akcja i przechodzimy na /login.
+export const loader = action;
